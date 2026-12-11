@@ -13,7 +13,7 @@ public class WorkerController(WorkerAgentService agents, ILogger<WorkerControlle
     private bool Authorized() => agents.TokenMatches(Request.Headers["X-Worker-Token"].FirstOrDefault());
 
     /// <summary>
-    /// Heartbeat: agент сообщает о своём существовании, получает worker ID.
+    /// Heartbeat: агент сообщает о своём существовании, получает worker ID.
     /// POST /api/v1/worker/heartbeat
     /// </summary>
     [HttpPost("heartbeat")]

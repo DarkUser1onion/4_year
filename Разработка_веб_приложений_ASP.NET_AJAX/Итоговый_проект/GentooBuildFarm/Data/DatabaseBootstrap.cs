@@ -32,10 +32,11 @@ public static class DatabaseBootstrap
                         "ProductVersion" TEXT NOT NULL
                     );
                     """, cancellationToken);
+                var productVersion = typeof(ApplicationDbContext).Assembly.GetName().Version?.ToString() ?? "10.0.0";
                 foreach (var id in migrations)
                 {
                     await db.Database.ExecuteSqlInterpolatedAsync(
-                        $"""INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion") VALUES ({id}, {"10.0.13"})""",
+                        $"""INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion") VALUES ({id}, {productVersion})""",
                         cancellationToken);
                 }
             }

@@ -18,7 +18,10 @@ public class IndexModel(ApplicationDbContext db) : PageModel
 
     public async Task OnGetAsync()
     {
-        var id = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(id))
+            return;
+        
         Email = User.Identity?.Name;
 
         Packages = await db.Packages

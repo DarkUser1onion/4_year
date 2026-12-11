@@ -11,6 +11,10 @@ public class JwtTokenService(IConfiguration configuration, UserManager<AppUser> 
 {
     public async Task<string> CreateTokenAsync(AppUser user)
     {
+        var key = configuration["Jwt:Key"];
+        if (string.IsNullOrEmpty(key))
+            throw new InvalidOperationException("Jwt:Key is not configured.");
+            
         var roles = await users.GetRolesAsync(user);
         var claims = new List<Claim>
         {
@@ -19,10 +23,13 @@ public class JwtTokenService(IConfiguration configuration, UserManager<AppUser> 
             new("unique_name", user.UserName ?? "")
         };
         claims.AddRange(roles.Select(role => new Claim("role", role)));
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!));
-        var token = new JwtSecurityToken(configuration["Jwt:Issuer"], configuration["Jwt:Audience"],
-            claims, expires: DateTime.UtcNow.AddHours(4),
-            signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
+        var token = new JwtSecurityToken(
+            configuration["Jwt:Issuer"],
+            configuration["Jwt:Audience"],
+            claims,
+            expires: DateTime.UtcNow.AddHours(4),
+            signingCredentials: new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256));
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }

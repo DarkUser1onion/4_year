@@ -26,7 +26,7 @@ var jwtKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey))
 {
     if (!builder.Environment.IsDevelopment())
-        throw new InvalidOperationException("Configure Jwt:Key using a secret environment variable before production startup.");
+        throw new InvalidOperationException("Jwt:Key must be configured via environment variable before production startup.");
     jwtKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
     Console.WriteLine("WARNING: using an ephemeral development JWT key; tokens will be invalid after restart.");
 }
@@ -89,6 +89,16 @@ using (var scope = app.Services.CreateScope())
     var environment = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
     
     await DatabaseBootstrap.InitializeAsync(db, environment);
+    
+    // Validate required configuration
+    var workerToken = builder.Configuration["Worker:Token"];
+    if (string.IsNullOrWhiteSpace(workerToken))
+    {
+        if (!builder.Environment.IsDevelopment())
+            throw new InvalidOperationException("Worker:Token must be configured via environment variable before production startup.");
+        Console.WriteLine("WARNING: Worker:Token is not configured. Worker agents cannot connect.");
+    }
+    
     await SeedData.InitializeAsync(scope.ServiceProvider);
 }
 
