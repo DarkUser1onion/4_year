@@ -1,0 +1,15 @@
+@page
+@model GentooBuildFarm.Pages.Packages.IndexModel
+@{
+    ViewData["Title"] = "Пакеты";
+}
+<div class="page-heading"><div><p class="eyebrow">РЕЕСТР</p><h1>Пакеты</h1></div>
+@if (User.IsInRole("Maintainer") || User.IsInRole("Admin")) {
+<a class="button" asp-page="/Repository/Upload">Загрузить ebuild ZIP</a>
+}</div>
+<form method="get" class="filter"><input name="category" value="@Model.Category" placeholder="Фильтр по категории" /><button>Фильтровать</button></form>
+<table><thead><tr><th>Категория</th><th>Пакет</th><th>Версия</th><th>Автор</th><th></th></tr></thead><tbody>
+@foreach (var p in Model.Packages) {
+<tr><td>@p.Category</td><td><a asp-page="Details" asp-route-id="@p.Id">@p.Name</a></td><td>@p.Version</td><td>@p.AddedBy?.Nickname</td><td><span class="muted">—</span></td></tr>
+}
+</tbody></table>

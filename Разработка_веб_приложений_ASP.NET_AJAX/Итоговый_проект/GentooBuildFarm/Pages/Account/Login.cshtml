@@ -1,0 +1,13 @@
+@page
+@model GentooBuildFarm.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<h1>Вход</h1>
+<form method="post" class="form-panel">
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <label asp-for="Input.Email"></label><input asp-for="Input.Email" /><span asp-validation-for="Input.Email"></span>
+    <label asp-for="Input.Password"></label><input asp-for="Input.Password" /><span asp-validation-for="Input.Password"></span>
+    <label><input asp-for="Input.RememberMe" /> Запомнить меня</label>
+    <button class="button">Войти</button>
+</form>

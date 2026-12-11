@@ -1,0 +1,16 @@
+@page "{id:int}"
+@model GentooBuildFarm.Pages.Packages.EditModel
+@{
+    ViewData["Title"] = "Редактировать пакет";
+}
+<h1>Редактировать пакет</h1>
+<form method="post" class="form-panel">
+    <input type="hidden" asp-for="Input.Id" />
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <label asp-for="Input.Category"></label><input asp-for="Input.Category" /><span asp-validation-for="Input.Category"></span>
+    <label asp-for="Input.Name"></label><input asp-for="Input.Name" /><span asp-validation-for="Input.Name"></span>
+    <label asp-for="Input.Version"></label><input asp-for="Input.Version" /><span asp-validation-for="Input.Version"></span>
+    <label asp-for="Input.Description"></label><textarea asp-for="Input.Description"></textarea>
+    <label asp-for="Input.Homepage"></label><input asp-for="Input.Homepage" />
+    <button class="button">Сохранить</button>
+</form>

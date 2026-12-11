@@ -1,0 +1,23 @@
+@page
+@model GentooBuildFarm.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<section class="hero">
+    <p class="eyebrow">GENTOO LINUX · BUILD FARM</p>
+    <h1>Сборочная ферма пакетов</h1>
+    <p>Очередь сборок, состояние воркеров и история компиляции в одном месте.</p>
+    <a class="button" asp-page="/Packages/Index">Открыть пакеты</a>
+</section>
+<div class="grid">
+    <article class="panel"><h2>В очереди</h2><strong>@Model.Queued</strong></article>
+    <article class="panel"><h2>Выполняются</h2><strong>@Model.Building</strong></article>
+    <article class="panel"><h2>Воркеры онлайн</h2><strong>@Model.OnlineWorkers</strong></article>
+</div>
+<h2>Последние сборки</h2>
+<table><thead><tr><th>ID</th><th>Пакет</th><th>Статус</th><th>Начало</th></tr></thead>
+<tbody>
+@foreach (var task in Model.Recent) {
+<tr><td>@task.Id</td><td>@task.Package?.Category/@task.Package?.Name</td><td>@task.Status</td><td>@task.StartedAt</td></tr>
+}
+</tbody></table>

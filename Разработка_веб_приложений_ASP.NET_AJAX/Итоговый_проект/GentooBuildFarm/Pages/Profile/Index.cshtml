@@ -1,0 +1,97 @@
+@page
+@model GentooBuildFarm.Pages.Profile.IndexModel
+@{
+    ViewData["Title"] = "Профиль";
+}
+<h1>Мой профиль</h1>
+<p>Email: <strong>@Model.Email</strong></p>
+
+<section>
+    <h2>Мои пакеты</h2>
+    @if (Model.Packages.Count == 0)
+    {
+        <p class="muted">Вы ещё не загрузили пакетов.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var p in Model.Packages)
+            {
+                <li><a asp-page="/Packages/Details" asp-route-id="@p.Id">@p.Category/@p.Name</a></li>
+            }
+        </ul>
+    }
+</section>
+
+<section style="margin-top: 30px;">
+    <h2>Мои подписки</h2>
+    @if (Model.Subscriptions.Count == 0)
+    {
+        <p class="muted">Вы не подписаны ни на какие пакеты.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var p in Model.Subscriptions)
+            {
+                <li><a asp-page="/Packages/Details" asp-route-id="@p.Id">@p.Category/@p.Name</a></li>
+            }
+        </ul>
+    }
+</section>
+
+<section style="margin-top: 30px;">
+    <h2>Мои сборки</h2>
+    @if (Model.TriggeredBuilds.Count == 0)
+    {
+        <p class="muted">Вы ещё не запускали сборки.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Пакет</th><th>Версия</th><th>Статус</th><th>Начало</th><th>Завершение</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var b in Model.TriggeredBuilds.OrderByDescending(x => x.Id))
+            {
+                <tr>
+                    <td>@b.Id</td>
+                    <td><a asp-page="/Packages/Details" asp-route-id="@b.PackageId">@b.Package?.Category/@b.Package?.Name</a></td>
+                    <td>@b.PackageVersion?.Version</td>
+                    <td><span class="status">@b.Status</span></td>
+                    <td>@b.StartedAt?.ToLocalTime()</td>
+                    <td>@b.FinishedAt?.ToLocalTime()</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</section>
+
+<section style="margin-top: 30px;">
+    <h2>Последние уведомления</h2>
+    @if (Model.RecentNotifications.Count == 0)
+    {
+        <p class="muted">Нет новых уведомлений.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr><th>Пакет</th><th>Версия</th><th>Получено</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var n in Model.RecentNotifications)
+            {
+                <tr style="@(n.IsRead ? "" : "background: #1a1829; border: 1px solid #3d354f;")">
+                    <td><a asp-page="/Packages/Details" asp-route-id="@n.PackageId">@n.Package?.Category/@n.Package?.Name</a></td>
+                    <td>@n.PackageVersion?.Version</td>
+                    <td>@n.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <p style="margin-top: 10px;"><a asp-page="/Notifications/Index">Все уведомления →</a></p>
+    }
+</section>

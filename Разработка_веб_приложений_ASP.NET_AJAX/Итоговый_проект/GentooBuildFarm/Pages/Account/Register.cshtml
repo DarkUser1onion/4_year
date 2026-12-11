@@ -1,0 +1,14 @@
+@page
+@model GentooBuildFarm.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Регистрация";
+}
+<h1>Регистрация</h1>
+<form method="post" class="form-panel">
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <label asp-for="Input.Email"></label><input asp-for="Input.Email" /><span asp-validation-for="Input.Email"></span>
+    <label asp-for="Input.Nickname"></label><input asp-for="Input.Nickname" />
+    <label asp-for="Input.Password"></label><input asp-for="Input.Password" /><span asp-validation-for="Input.Password"></span>
+    <label asp-for="Input.ConfirmPassword"></label><input asp-for="Input.ConfirmPassword" />
+    <button class="button">Создать аккаунт</button>
+</form>

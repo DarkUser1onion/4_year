@@ -1,0 +1,63 @@
+@page
+@model GentooBuildFarm.Pages.Repository.UploadModel
+@{
+    ViewData["Title"] = "Загрузка ebuild";
+}
+<section class="page-intro">
+    <p class="eyebrow">REPOSITORY / INGEST</p>
+    <h1>Загрузить пакет</h1>
+    <p class="muted">Загрузите ZIP-архив или выберите папку одного пакета. Для выбора непосредственно папки пакета укажите категорию. Ebuild-файлы проверяются как данные и никогда не исполняются веб-сервером.</p>
+</section>
+<div class="upload-grid">
+    <section class="panel upload-panel">
+        <h2>Выберите способ загрузки</h2>
+        <form method="post" enctype="multipart/form-data" class="form-panel form-panel-flat">
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+            <label asp-for="Archive">Вариант 1. ZIP-архив</label>
+            <input asp-for="Archive" type="file" accept=".zip,application/zip" />
+            <span asp-validation-for="Archive" class="validation"></span>
+            <div class="folder-upload-separator"><span>или</span></div>
+            <label for="package-folder">Вариант 2. Папка одного пакета</label>
+            <input id="package-folder" name="Files" type="file" webkitdirectory directory multiple />
+            <label asp-for="Category">Категория (если выбрана непосредственно папка пакета)</label>
+            <input asp-for="Category" placeholder="например, www-client" autocomplete="off" />
+            <p id="folder-selection-status" class="muted small">Можно выбрать папку пакета (например, waterfox-bin) и указать категорию либо выбрать папку категории.</p>
+            <div class="check-row"><input asp-for="Publish" /><label asp-for="Publish">Опубликовать сразу после успешной проверки</label></div>
+            <p class="muted small">Лимит ZIP: 50 MiB. Для папки: до 2000 файлов, до 64 MiB на файл и до 200 MiB суммарно.</p>
+            <button type="submit" class="button">Проверить и загрузить</button>
+        </form>
+    </section>
+    <aside class="panel guide-panel">
+        <h2>Ожидаемая структура</h2>
+        <pre>category/
+└── package/
+    ├── Manifest
+    ├── metadata.xml
+    ├── package-1.0.ebuild
+    ├── package-1.1.ebuild
+    └── files/
+        └── patches...</pre>
+        <p class="muted small">В одном пакете допускается несколько ebuild-файлов разных версий. Архив может содержать один дополнительный корневой каталог. DIST-файлы не требуются внутри ZIP: они относятся к distfiles-хранилищу.</p>
+    </aside>
+</div>
+@if (Model.Result is not null)
+{
+    <section class="panel validation-result">
+        <div class="page-heading"><h2>Результат проверки</h2><span class="status @(Model.Result.Published ? "status-good" : Model.Result.Saved ? "status-draft" : "status-bad")">@(Model.Result.Published ? "PUBLISHED" : Model.Result.Saved ? "DRAFT" : "NOT SAVED")</span></div>
+        <p>@Model.Result.Summary</p>
+        @if (Model.Result.PackageId.HasValue)
+        {
+            <p><a asp-page="/Packages/Details" asp-route-id="@Model.Result.PackageId">Открыть пакет →</a></p>
+        }
+        @if (Model.Result.Issues.Count > 0)
+        {
+            <ul class="issue-list">
+            @foreach (var issue in Model.Result.Issues)
+            {
+                <li class="issue-@issue.Level"><strong>@issue.Level.ToUpperInvariant()</strong> · @issue.Message <span class="muted">(@issue.Code)</span></li>
+            }
+            </ul>
+        }
+        else { <p class="muted">Ошибок и предупреждений не обнаружено.</p> }
+    </section>
+}

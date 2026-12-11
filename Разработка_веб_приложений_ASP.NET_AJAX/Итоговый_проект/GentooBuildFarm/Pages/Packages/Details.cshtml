@@ -1,0 +1,160 @@
+@page "{id:int}"
+@model GentooBuildFarm.Pages.Packages.DetailsModel
+@{
+    ViewData["Title"] = Model.Package?.Name ?? "Пакет";
+}
+@if (Model.Package is null) { <h1>Пакет не найден</h1> }
+else {
+<h1>@Model.Package.Category/@Model.Package.Name</h1>
+<p class="muted">Версия @Model.Package.Version · @Model.Package.Description</p>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form method="post" asp-page-handler="ToggleSubscription" style="display: inline;">
+        <input type="hidden" name="id" value="@Model.Package.Id" />
+        @if (Model.IsSubscribed)
+        {
+            <button type="submit">Отписаться от пакета</button>
+        }
+        else
+        {
+            <button type="submit">Подписаться на обновления</button>
+        }
+    </form>
+}
+else
+{
+    <p class="muted">
+        <a asp-page="/Account/Login">Войдите</a>, чтобы подписаться на обновления пакета.
+    </p>
+}
+
+@if (Model.CanDelete)
+{
+    <form method="post" asp-page-handler="Delete"
+          onsubmit="return confirm('Удалить пакет и все его версии? Это действие необратимо.');"
+          style="display: inline;">
+        <input type="hidden" name="id" value="@Model.Package.Id" />
+        <button type="submit" class="danger" style="background: linear-gradient(135deg, #ff6b6b, #d32f2f); margin-left: 10px;">Удалить пакет</button>
+    </form>
+}
+
+@if (TempData["DeleteError"] is string deleteError)
+{
+    <p class="error" style="margin-top: 10px;">❌ @deleteError</p>
+}
+
+@if (TempData["DeleteWarning"] is string deleteWarning)
+{
+    <p class="muted" style="margin-top: 10px;">⚠️ @deleteWarning</p>
+}
+
+<h2>Версии в репозитории</h2>
+@if (Model.Package.Versions.Count == 0) 
+{ 
+    <p class="muted">Ebuild-архивы ещё не загружены.</p> 
+}
+else 
+{
+    @foreach (var version in Model.Package.Versions.OrderByDescending(x => x.UploadedAt)) 
+    {
+        <section class="panel" style="margin-bottom: 20px;">
+            <div class="page-heading">
+                <div>
+                    <h3 style="margin: 0; color: #d8caff;">@version.Version</h3>
+                    <p class="muted" style="margin: 4px 0;">@version.EbuildFileName · <code>@version.StoragePath</code></p>
+                </div>
+                <span class="status @(version.Status == GentooBuildFarm.Models.PackageVersionStatus.Published ? "status-good" : "status-draft")">
+                    @version.Status
+                </span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(version.Description) || !string.IsNullOrEmpty(version.Homepage) || !string.IsNullOrEmpty(version.Slot) || !string.IsNullOrEmpty(version.Eapi))
+            {
+                <div style="margin: 12px 0; padding-bottom: 12px; border-bottom: 1px solid #2d2740;">
+                    @if (!string.IsNullOrEmpty(version.Description)) { <p><strong>Описание:</strong> @version.Description</p> }
+                    @if (!string.IsNullOrEmpty(version.Homepage)) { <p><strong>Домашняя страница:</strong> <a href="@version.Homepage" target="_blank">@version.Homepage</a></p> }
+                    @if (!string.IsNullOrEmpty(version.Slot)) { <p><strong>SLOT:</strong> <code>@version.Slot</code></p> }
+                    @if (!string.IsNullOrEmpty(version.Eapi)) { <p><strong>EAPI:</strong> <code>@version.Eapi</code></p> }
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(version.License) || !string.IsNullOrEmpty(version.Keywords))
+            {
+                <div style="margin: 12px 0; padding-bottom: 12px; border-bottom: 1px solid #2d2740;">
+                    @if (!string.IsNullOrEmpty(version.License)) { <p><strong>LICENSE:</strong> <code>@version.License</code></p> }
+                    @if (!string.IsNullOrEmpty(version.Keywords)) { <p><strong>KEYWORDS:</strong> <code>@version.Keywords</code></p> }
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(version.Iuse))
+            {
+                <div style="margin: 12px 0; padding-bottom: 12px; border-bottom: 1px solid #2d2740;">
+                    <p><strong>USE-флаги:</strong></p>
+                    <div class="chips">
+                        @foreach (var flag in GentooBuildFarm.Services.EbuildMetadataParser.ParseIuse(version.Iuse))
+                        {
+                            <span style="@(flag.DefaultEnabled ? "background: #1f4620; border-color: #3d7c3d;" : "")">
+                                @(flag.DefaultEnabled ? "+" : "-")@flag.Name@(string.IsNullOrEmpty(flag.Suffix) ? "" : " " + flag.Suffix)
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(version.Depend) || !string.IsNullOrEmpty(version.Rdepend) || !string.IsNullOrEmpty(version.Bdepend))
+            {
+                <div style="margin: 12px 0; padding-bottom: 12px; border-bottom: 1px solid #2d2740;">
+                    <p><strong>Зависимости:</strong></p>
+                    @if (!string.IsNullOrEmpty(version.Depend)) { <p class="muted small"><code>DEPEND:</code> @version.Depend</p> }
+                    @if (!string.IsNullOrEmpty(version.Rdepend)) { <p class="muted small"><code>RDEPEND:</code> @version.Rdepend</p> }
+                    @if (!string.IsNullOrEmpty(version.Bdepend)) { <p class="muted small"><code>BDEPEND:</code> @version.Bdepend</p> }
+                </div>
+            }
+
+            <div style="margin: 12px 0;">
+                <p class="muted small">
+                    @version.Files.Count файл(ов) · 
+                    Загружена @version.UploadedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                </p>
+            </div>
+
+            @if (version.Status == GentooBuildFarm.Models.PackageVersionStatus.Published && User.Identity?.IsAuthenticated == true)
+            {
+                <form method="post" asp-page-handler="EnqueueBuild" style="display: inline;">
+                    <input type="hidden" name="packageId" value="@Model.Package.Id" />
+                    <input type="hidden" name="packageVersionId" value="@version.Id" />
+                    <button type="submit" class="button" style="font-size: 12px; padding: 8px 12px;">Запустить сборку</button>
+                </form>
+            }
+        </section>
+    }
+}
+
+<h2>История сборок</h2>
+@if (Model.Package.BuildTasks.Count == 0)
+{
+    <p class="muted">Сборок ещё не было.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Статус</th><th>Версия</th><th>Приоритет</th><th>Начало</th><th>Завершение</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var b in Model.Package.BuildTasks.OrderByDescending(x => x.Id)) 
+        {
+            <tr>
+                <td>@b.Id</td>
+                <td><span class="status">@b.Status</span></td>
+                <td>@b.PackageVersion?.Version</td>
+                <td>@b.Priority</td>
+                <td>@b.StartedAt?.ToLocalTime()</td>
+                <td>@b.FinishedAt?.ToLocalTime()</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+}

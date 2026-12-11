@@ -1,0 +1,53 @@
+@page
+@model GentooBuildFarm.Pages.Notifications.IndexModel
+@{
+    ViewData["Title"] = "Уведомления";
+}
+<h1>Мои уведомления</h1>
+@if (Model.Notifications.Count == 0)
+{
+    <p class="muted">Нет новых уведомлений.</p>
+}
+else
+{
+    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <form method="post" asp-page-handler="MarkAllRead" style="display: inline;">
+            <button type="submit" class="button" style="padding: 8px 12px; font-size: 12px;">Отметить все прочитанными</button>
+        </form>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Пакет</th>
+                <th>Версия</th>
+                <th>Сообщение</th>
+                <th>Получено</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var n in Model.Notifications)
+        {
+            <tr style="@(n.IsRead ? "" : "background: #1a1829; border: 1px solid #3d354f;")">
+                <td>
+                    <a asp-page="/Packages/Details" asp-route-id="@n.PackageId">
+                        @n.Package?.Category/@n.Package?.Name
+                    </a>
+                </td>
+                <td>@n.PackageVersion?.Version</td>
+                <td>@n.Message</td>
+                <td>@n.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>
+                    @if (!n.IsRead)
+                    {
+                        <form method="post" asp-page-handler="MarkRead" style="display: inline;">
+                            <input type="hidden" name="notificationId" value="@n.Id" />
+                            <button type="submit" class="inline" style="font-size: 11px; padding: 4px 6px;">✓</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

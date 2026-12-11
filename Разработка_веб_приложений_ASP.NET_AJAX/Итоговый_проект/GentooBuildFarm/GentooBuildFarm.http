@@ -1,0 +1,43 @@
+@baseUrl = https://localhost:5001
+@token = replace-with-jwt
+
+### Login (copy token from response)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "gentoo@whoami.com",
+  "password": "qwerty123qwerty"
+}
+
+### List packages
+GET {{baseUrl}}/api/v1/packages
+
+### Package details
+GET {{baseUrl}}/api/v1/packages/1
+
+### Create package
+POST {{baseUrl}}/api/v1/packages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "nginx",
+  "category": "www-servers",
+  "version": "1.26.0",
+  "description": "HTTP server",
+  "homepage": "https://nginx.org"
+}
+
+### Queue build
+POST {{baseUrl}}/api/v1/builds
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "packageId": 1,
+  "priority": "Normal"
+}
+
+### Package list v2
+GET {{baseUrl}}/api/v2/packages

@@ -1,0 +1,64 @@
+@page
+@model GentooBuildFarm.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Администрирование";
+}
+<section class="page-intro">
+    <p class="eyebrow">SYSTEM / ACCESS CONTROL</p>
+    <h1>Управление пользователями</h1>
+    <p class="muted">Роли, доступ, удаление учётных записей и сброс паролей.</p>
+</section>
+@if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+{
+    <div class="panel"><p>@Model.StatusMessage</p></div>
+}
+<div class="panel" style="overflow-x:auto">
+<table>
+    <thead><tr><th>Пользователь</th><th>Роли</th><th>Статус</th><th>Изменить роль</th><th>Доступ</th><th>Сброс пароля</th><th>Удаление</th></tr></thead>
+    <tbody>
+    @foreach (var u in Model.Users)
+    {
+        <tr>
+            <td><strong>@u.Email</strong><br /><span class="muted">@u.Nickname · зарегистрирован: @u.RegisteredAt.ToLocalTime().ToString("dd.MM.yyyy") · email подтверждён: @(u.EmailConfirmed ? "да" : "нет")</span></td>
+            <td>@string.Join(", ", Model.Roles[u.Id])</td>
+            <td>@(Model.Locked[u.Id] ? "Заблокирован" : "Активен")</td>
+            <td>
+                <form method="post" asp-page-handler="ChangeRole" class="inline">
+                    <input type="hidden" name="userId" value="@u.Id" />
+                    <select name="role">
+                        @foreach (var role in new[] { "User", "Builder", "Maintainer", "Admin" })
+                        {
+                            <option value="@role" selected="@(Model.Roles[u.Id].Contains(role))">@role</option>
+                        }
+                    </select>
+                    <button type="submit" class="button button-small">Сохранить</button>
+                </form>
+            </td>
+            <td>
+                @if (Model.Locked[u.Id])
+                {
+                    <form method="post" asp-page-handler="Unlock"><input type="hidden" name="userId" value="@u.Id" /><button class="button button-small" type="submit">Разблокировать</button></form>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="Lock"><input type="hidden" name="userId" value="@u.Id" /><button class="button button-small" type="submit" disabled="@(u.Id == Model.CurrentUserId)">Заблокировать</button></form>
+                }
+            </td>
+            <td>
+                <form method="post" asp-page-handler="ResetPassword">
+                    <input type="hidden" name="userId" value="@u.Id" />
+                    <input type="password" name="newPassword" minlength="8" autocomplete="new-password" placeholder="Новый пароль" required />
+                    <button class="button button-small" type="submit">Сменить</button>
+                </form>
+            </td>
+            <td>
+                <form method="post" asp-page-handler="Delete" onsubmit="return confirm('Удалить учётную запись? История пакетов и сборок останется.');">
+                    <input type="hidden" name="userId" value="@u.Id" />
+                    <button class="button button-small" type="submit" disabled="@(u.Id == Model.CurrentUserId)">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

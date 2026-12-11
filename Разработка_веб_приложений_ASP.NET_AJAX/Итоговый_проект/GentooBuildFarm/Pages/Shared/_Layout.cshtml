@@ -1,0 +1,36 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@ViewData["Title"] - Gentoo Build Farm</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+<header>
+    <a class="brand" asp-page="/Index">Gentoo Build Farm</a>
+    <nav>
+        <a asp-page="/Packages/Index">Репозиторий</a>
+        @if (User.IsInRole("Maintainer") || User.IsInRole("Admin")) { <a asp-page="/Repository/Upload">Загрузка</a> }
+        <a asp-page="/Workers/Index">Воркеры</a>
+        @if (User.Identity?.IsAuthenticated == true) {
+            <a asp-page="/Notifications/Index">Уведомления</a>
+            <a asp-page="/Profile/Index">Профиль</a>
+            @if (User.IsInRole("Admin")) { <a asp-page="/Admin/Index">Администрирование</a> }
+            <form method="post" asp-page="/Account/Logout" class="inline">
+                <button type="submit">Выйти</button>
+            </form>
+        } else {
+            <a asp-page="/Account/Login">Войти</a>
+            <a asp-page="/Account/Register">Регистрация</a>
+        }
+    </nav>
+</header>
+<main>@RenderBody()</main>
+<footer>Gentoo Build Farm · учебный проект</footer>
+<script src="~/js/site.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

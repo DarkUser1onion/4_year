@@ -1,0 +1,11 @@
+@page
+@model GentooBuildFarm.Pages.Workers.IndexModel
+@{
+    ViewData["Title"] = "Воркеры";
+}
+<h1>Воркеры</h1>
+<table><thead><tr><th>Имя</th><th>Архитектура</th><th>Статус</th><th>Последний heartbeat</th></tr></thead><tbody>
+@foreach (var w in Model.Workers) {
+<tr><td>@w.Name</td><td>@w.Architecture</td><td><span class="status">@w.Status</span></td><td>@w.LastHeartbeat.ToLocalTime()</td></tr>
+}
+</tbody></table>
