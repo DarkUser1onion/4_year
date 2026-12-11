@@ -1,0 +1,63 @@
+@page
+@model GentooBuildFarm.Pages.Builds.IndexModel
+@{
+    ViewData["Title"] = "Сборки";
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">BUILD QUEUE</p>
+        <h1>Сборки</h1>
+    </div>
+</div>
+
+<form method="get" class="filter">
+    <select name="status">
+        <option value="">Все статусы</option>
+        <option value="Queued">Queued</option>
+        <option value="Building">Building</option>
+        <option value="Success">Success</option>
+        <option value="Failed">Failed</option>
+    </select>
+    <select name="priority">
+        <option value="">Все приоритеты</option>
+        <option value="Low">Low</option>
+        <option value="Normal">Normal</option>
+        <option value="High">High</option>
+    </select>
+    <button>Фильтровать</button>
+</form>
+
+@if (Model.Builds.Count == 0)
+{
+    <p class="muted">Сборок пока нет.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Пакет</th>
+                <th>Версия</th>
+                <th>Статус</th>
+                <th>Приоритет</th>
+                <th>Worker</th>
+                <th>Начало</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model.Builds)
+            {
+                <tr>
+                    <td><a asp-page="Details" asp-route-id="@b.Id">@b.Id</a></td>
+                    <td><a asp-page="/Packages/Details" asp-route-id="@b.PackageId">@b.Package?.Category/@b.Package?.Name</a></td>
+                    <td>@b.PackageVersion?.Version</td>
+                    <td><span class="status @(b.Status == BuildStatus.Success ? "status-good" : b.Status == BuildStatus.Failed ? "status-bad" : b.Status == BuildStatus.Building ? "status-draft" : "")">@b.Status</span></td>
+                    <td>@b.Priority</td>
+                    <td>@b.Worker?.Name</td>
+                    <td>@b.StartedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

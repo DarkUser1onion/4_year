@@ -13,6 +13,7 @@
     <a class="brand" asp-page="/Index">Gentoo Build Farm</a>
     <nav>
         <a asp-page="/Packages/Index">Репозиторий</a>
+        <a asp-page="/Builds/Index">Сборки</a>
         @if (User.IsInRole("Maintainer") || User.IsInRole("Admin")) { <a asp-page="/Repository/Upload">Загрузка</a> }
         <a asp-page="/Workers/Index">Воркеры</a>
         @if (User.Identity?.IsAuthenticated == true) {

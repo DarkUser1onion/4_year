@@ -86,31 +86,10 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await db.Database.EnsureCreatedAsync();
-    // Совместимый bootstrap для БД, ранее созданных через EnsureCreated.
-    // IF NOT EXISTS не затрагивает существующие учётные записи и таблицы.
-	await db.Database.ExecuteSqlRawAsync("""
-	    CREATE TABLE IF NOT EXISTS "PackageNotifications" (
-	        "Id" INTEGER NOT NULL CONSTRAINT "PK_PackageNotifications" PRIMARY KEY AUTOINCREMENT,
-	        "UserId" TEXT NOT NULL,
-	        "PackageId" INTEGER NOT NULL,
-	        "PackageVersionId" INTEGER NOT NULL,
-	        "Message" TEXT NOT NULL,
-	        "CreatedAt" TEXT NOT NULL,
-	        "IsRead" INTEGER NOT NULL DEFAULT 0,
-	        CONSTRAINT "FK_PackageNotifications_AspNetUsers_UserId"
-	            FOREIGN KEY ("UserId") REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE,
-	        CONSTRAINT "FK_PackageNotifications_Packages_PackageId"
-	            FOREIGN KEY ("PackageId") REFERENCES "Packages" ("Id") ON DELETE CASCADE,
-	        CONSTRAINT "FK_PackageNotifications_PackageVersions_PackageVersionId"
-	            FOREIGN KEY ("PackageVersionId") REFERENCES "PackageVersions" ("Id") ON DELETE CASCADE
-	    );
-
-	    CREATE INDEX IF NOT EXISTS "IX_PackageNotifications_UserId_IsRead_CreatedAt"
-	        ON "PackageNotifications" ("UserId", "IsRead", "CreatedAt");
-	    """);
-
-	await SeedData.InitializeAsync(scope.ServiceProvider);
+    var environment = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
+    
+    await DatabaseBootstrap.InitializeAsync(db, environment);
+    await SeedData.InitializeAsync(scope.ServiceProvider);
 }
 
 if (app.Environment.IsDevelopment())

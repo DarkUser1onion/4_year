@@ -1,0 +1,75 @@
+@page "{id:int}"
+@model GentooBuildFarm.Pages.Builds.DetailsModel
+@{
+    ViewData["Title"] = "Сборка " + (Model.Build?.Id.ToString() ?? "");
+}
+@if (Model.Build is null) { <h1>Сборка не найдена</h1> }
+else 
+{
+    <div class="page-heading">
+        <div>
+            <h1>Сборка #@Model.Build.Id</h1>
+            <p class="muted">
+                Пакет: <a asp-page="/Packages/Details" asp-route-id="@Model.Build.PackageId">
+                    @Model.Build.Package?.Category/@Model.Build.Package?.Name
+                </a> · Версия: @Model.Build.PackageVersion?.Version
+            </p>
+        </div>
+        <span class="status 
+            @(Model.Build.Status == BuildStatus.Success ? "status-good" :
+              Model.Build.Status == BuildStatus.Failed ? "status-bad" : "")">
+            @Model.Build.Status
+        </span>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 20px;">
+        <div class="panel">
+            <h2>Информация</h2>
+            <p><strong>Приоритет:</strong> @Model.Build.Priority</p>
+            <p><strong>Архитектура:</strong> @Model.Build.Architecture ?? "Любая"</p>
+            @if (Model.Build.Worker is not null)
+            {
+                <p><strong>Worker:</strong> @Model.Build.Worker.Name (@Model.Build.Worker.Architecture)</p>
+            }
+            @if (Model.Build.StartedAt is not null)
+            {
+                <p><strong>Начало:</strong> @Model.Build.StartedAt.Value.ToLocalTime()</p>
+            }
+            @if (Model.Build.FinishedAt is not null)
+            {
+                <p><strong>Завершение:</strong> @Model.Build.FinishedAt.Value.ToLocalTime()</p>
+                @if (Model.Build.ExitCode.HasValue)
+                {
+                    <p><strong>Exit code:</strong> <code>@Model.Build.ExitCode.Value</code></p>
+                }
+            }
+        </div>
+
+        <div class="panel">
+            <h2>Статус</h2>
+            <p><strong>Инициатор:</strong> @Model.Build.TriggeredBy?.Email</p>
+            @if (!string.IsNullOrEmpty(Model.Build.ErrorMessage))
+            {
+                <div style="margin-top: 10px; padding: 10px; background: #2c1419; border: 1px solid #74333b; border-radius: 8px;">
+                    <strong>Ошибка:</strong> @Model.Build.ErrorMessage
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Лог сборки</h2>
+        @if (string.IsNullOrEmpty(Model.Build.LogContent))
+        {
+            <p class="muted">Лог пуст.</p>
+        }
+        else
+        {
+            <pre style="max-height: 500px; overflow-y: auto;">@Model.Build.LogContent</pre>
+        }
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a asp-page="/Packages/Details" asp-route-id="@Model.Build.PackageId" class="button">← К пакету</a>
+    </div>
+}
