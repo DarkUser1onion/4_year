@@ -113,7 +113,9 @@ public static class SqliteSchemaPatcher
     private static async Task<bool> ColumnExistsAsync(DbConnection connection, string table, string column, CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
-        command.CommandText = $"PRAGMA table_info(\"{table}\");";
+        // Note: table and column come from constants (not user input), so direct formatting is safe here.
+        // However, we use string interpolation carefully with escaping for defense-in-depth.
+        command.CommandText = $"PRAGMA table_info(\"{table.Replace("\"", "\"\"")}\");";
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
