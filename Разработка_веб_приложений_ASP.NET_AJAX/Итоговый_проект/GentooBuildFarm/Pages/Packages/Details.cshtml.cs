@@ -122,4 +122,36 @@ public class DetailsModel(
                 return RedirectToPage("/Packages/Index");
         }
     }
+
+    public async Task<IActionResult> OnPostPublishVersionAsync(int versionId, CancellationToken cancellationToken)
+    {
+        if (User.Identity?.IsAuthenticated != true)
+            return Challenge();
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return Forbid();
+
+        var version = await db.PackageVersions
+            .Include(x => x.Package)
+            .FirstOrDefaultAsync(v => v.Id == versionId, cancellationToken);
+
+        if (version is null) return NotFound();
+
+        if (version.Status == PackageVersionStatus.Published)
+        {
+            TempData["Message"] = "Версия уже опубликована.";
+            return RedirectToPage(new { id = version.PackageId });
+        }
+
+        // Publish the version
+        version.Status = PackageVersionStatus.Published;
+        await db.SaveChangesAsync(cancellationToken);
+
+        // Notify subscribers
+        var notificationService = HttpContext.RequestServices.GetRequiredService<PackageNotificationService>();
+        await notificationService.NotifyPublishedAsync(version.Package!, version, cancellationToken);
+
+        TempData["Message"] = $"Версия {version.Version} опубликована.";
+        return RedirectToPage(new { id = version.PackageId });
+    }
 }

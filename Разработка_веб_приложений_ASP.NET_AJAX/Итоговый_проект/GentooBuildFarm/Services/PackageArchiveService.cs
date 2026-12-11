@@ -318,6 +318,16 @@ public sealed class PackageArchiveService(
 			        record.Slot = slot;
 			        record.MetadataXml = metadataXml;
 			        record.ManifestContent = manifest;
+			        record.Eapi = metadata.Eapi;
+			        record.License = metadata.License;
+			        record.Keywords = metadata.Keywords;
+			        record.Iuse = metadata.Iuse;
+			        record.Depend = metadata.Depend;
+			        record.Bdepend = metadata.Bdepend;
+			        record.Rdepend = metadata.Rdepend;
+			        record.Pdepend = metadata.Pdepend;
+			        record.UnparsedMetadata = JsonSerializer.Serialize(metadata.Unparsed);
+			        record.MetadataParsed = true;
 			    }
 			    else
 			    {
@@ -338,7 +348,17 @@ public sealed class PackageArchiveService(
 			            Homepage = homepage,
 			            Slot = slot,
 			            MetadataXml = metadataXml,
-			            ManifestContent = manifest
+			            ManifestContent = manifest,
+			            Eapi = metadata.Eapi,
+			            License = metadata.License,
+			            Keywords = metadata.Keywords,
+			            Iuse = metadata.Iuse,
+			            Depend = metadata.Depend,
+			            Bdepend = metadata.Bdepend,
+			            Rdepend = metadata.Rdepend,
+			            Pdepend = metadata.Pdepend,
+			            UnparsedMetadata = JsonSerializer.Serialize(metadata.Unparsed),
+			            MetadataParsed = true
 			        };
 
 			        db.PackageVersions.Add(record);

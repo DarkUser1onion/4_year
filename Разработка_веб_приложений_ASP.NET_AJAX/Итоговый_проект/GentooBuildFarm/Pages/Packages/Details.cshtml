@@ -127,6 +127,13 @@ else
                     <button type="submit" class="button" style="font-size: 12px; padding: 8px 12px;">Запустить сборку</button>
                 </form>
             }
+            else if (version.Status == GentooBuildFarm.Models.PackageVersionStatus.Draft)
+            {
+                <form method="post" asp-page-handler="PublishVersion" style="display: inline;">
+                    <input type="hidden" name="versionId" value="@version.Id" />
+                    <button type="submit" class="button" style="font-size: 12px; padding: 8px 12px; background: linear-gradient(135deg, #f6c56f, #d4a017);">Опубликовать версию</button>
+                </form>
+            }
         </section>
     }
 }
